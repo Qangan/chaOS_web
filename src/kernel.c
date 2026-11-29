@@ -77,5 +77,5 @@ void kernel_entry() {
     setup_handler_no_irq(0x30, syscall);
     sti();
     debug_message("BOOT_OK\n");
-    process(usersyscall, immortal_alloc(4096, 16) + 4096);
+    //process(usersyscall, immortal_alloc(4096, 16) + 4096);
 }
