@@ -1,0 +1,64 @@
+name: Build and test chaOS
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install OS build tools and QEMU
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-multilib nasm qemu-system-x86
+      - name: Build and boot-test the floppy image
+        run: make test
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install web test dependencies
+        run: npm ci
+      - name: Verify pinned emulator files
+        run: npm run verify:vendor
+      - name: Prepare browser image
+        run: npm run build:web
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Boot chaOS in browser QEMU and check VGA
+        run: npm run test:e2e
+      - name: Package website for GitHub Pages
+        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: web/
+      - name: Upload browser diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v5
+        with:
+          name: playwright-diagnostics
+          path: test-results/
+          retention-days: 7
+
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    needs: test
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish tested website
+        id: deployment
+        uses: actions/deploy-pages@v4

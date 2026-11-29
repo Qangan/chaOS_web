@@ -16,28 +16,32 @@ prepare:
     xor ch, ch
     xor dh, dh
     mov cl, 2
-    mov al, 1
     mov si, SECTORS
 
 read_payload:
     mov ah, 0x2
+    mov al, 1
     int 0x13
     jc err
+    dec si
+    jz payload_loaded
     mov di, es
     add di, 0x20
     mov es, di
     inc cl
     cmp cl, 19 ; max sec
-    jb cont
+    jb read_payload
     mov cl, 1
     inc dh
     cmp dh, 2 ; max head
-    jb cont
+    jb read_payload
     xor dh, dh 
     inc ch
     cmp ch, 80 ; max cyl
     jae err
+    jmp read_payload
 
+payload_loaded:
 lgdt [gdt_descriptor]
 cld
 
@@ -159,10 +163,6 @@ collect_context:
 
 
 [BITS 16]
-cont:
-    dec si
-    jmp read_payload
-
 err:
     mov ah, 0x0E
     mov bx, msg

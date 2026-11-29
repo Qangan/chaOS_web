@@ -3,4 +3,8 @@
 *.img
 log.txt
 payload.*
+node_modules/
+playwright-report/
+test-results/
+web/boot.img
 
