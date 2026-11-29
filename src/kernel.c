@@ -48,11 +48,6 @@ void printesp(){
     loop();
 }
 
-void ustroydestroy() {
-    extern u64 kcodesegment;
-    kcodesegment &= ~(1 << 47); 
-}
-
 void syscall(context* ctx){
     static u8 reported = 0;
     if (!reported) {
