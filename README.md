@@ -27,7 +27,7 @@ sudo apt-get install gcc-multilib nasm qemu-system-x86
 make test                    # сборка образа и проверка загрузки в QEMU
 npm ci
 npm run verify:vendor       # SHA-256 закреплённого QEMU WASM и BIOS
-npm run build:web           # копирует собранный boot.img в web/
+npm run build:web           # копирует boot.img и создаёт index.html с версией файлов
 npx playwright install --with-deps chromium
 npm run test:e2e            # загрузка ОС в браузере и проверка VGA
 npm run serve               # http://127.0.0.1:4173

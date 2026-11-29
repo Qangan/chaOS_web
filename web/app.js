@@ -1,4 +1,7 @@
-import initQemu from "./vendor/qemu-system-x86_64.js";
+const revision = new URL(import.meta.url).searchParams.get("v");
+const qemuUrl = new URL("./vendor/qemu-system-x86_64.js", import.meta.url);
+if (revision) qemuUrl.searchParams.set("v", revision);
+const initQemu = (await import(qemuUrl.href)).default;
 
 const canvas = document.querySelector("#screen");
 const errorMessage = document.querySelector("#error");
@@ -25,7 +28,9 @@ function appendLog(...parts) {
 }
 
 async function readAsset(path) {
-  const response = await fetch(new URL(path, base));
+  const url = new URL(path, base);
+  if (revision) url.searchParams.set("v", revision);
+  const response = await fetch(url, { cache: "no-store" });
   if (!response.ok) throw new Error(`${path}: HTTP ${response.status}`);
   return new Uint8Array(await response.arrayBuffer());
 }
@@ -62,8 +67,12 @@ async function start() {
       "-no-reboot",
     ],
     canvas,
-    locateFile: (path) => new URL(`vendor/${path}`, base).href,
-    mainScriptUrlOrBlob: new URL("vendor/qemu-system-x86_64.js", base).href,
+    locateFile: (path) => {
+      const url = new URL(`vendor/${path}`, base);
+      if (revision) url.searchParams.set("v", revision);
+      return url.href;
+    },
+    mainScriptUrlOrBlob: qemuUrl.href,
     preRun: [(runtime) => {
       runtime.FS.mkdir("/pack");
       for (let i = 0; i < paths.length; i += 1) {
