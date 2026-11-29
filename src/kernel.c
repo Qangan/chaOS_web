@@ -67,10 +67,10 @@ void kernel_entry() {
     clear_screen();
     init(INTERRUPT_GATE);
     pic_init(1);
-    //setup_handler(TIMER, TVECTOR, timer_handler);
+    setup_handler(TIMER, TVECTOR, timer_handler);
     setup_handler(KBOARD, KVECTOR, keyboard_handler);
     //setup_handler_no_irq(0x30, syscall);
     sti();
     debug_message("BOOT_OK\n");
-    //process(usersyscall, immortal_alloc(4096, 16) + 4096);
+    process(syscall, immortal_alloc(4096, 16) + 4096);
 }
