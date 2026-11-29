@@ -19,6 +19,10 @@ try {
   });
   page = await browser.newPage();
   await page.goto(url);
+  const scriptRevision = new URL(await page.locator('script[type="module"]').getAttribute("src"), url).searchParams.get("v");
+  const styleRevision = new URL(await page.locator('link[rel="stylesheet"]').getAttribute("href"), url).searchParams.get("v");
+  assert.match(scriptRevision, /^[0-9a-f]{16}$/);
+  assert.equal(styleRevision, scriptRevision);
   assert.equal(await page.evaluate(() => crossOriginIsolated), true);
   await page.waitForFunction(
     () => ["booted", "error"].includes(window.__chaos?.phase),
