@@ -31,7 +31,7 @@ void scroll_down() {
     for (u32 x = 0; x < VGA_WIDTH; x++) {
         put_char(0, x, VGA_HEIGHT - 1);
     }
-    lines[25] = 0;
+    lines[VGA_HEIGHT - 1] = 0;
     cur_y = VGA_HEIGHT - 1;
     cur_x = 0;
 }
@@ -69,12 +69,12 @@ static void print_char_internal(char c) {
         put_char(c, cur_x, cur_y);
         lines[cur_y] = cur_x++;
         if (cur_x >= VGA_WIDTH) {
-            cur_x = lines[cur_y + 1];
+            cur_x = 0;
             cur_y += 1;
         } 
     }
       
-    if (cur_y > VGA_HEIGHT) {
+    if (cur_y >= VGA_HEIGHT) {
         scroll_down();
         cur_y = VGA_HEIGHT - 1;
     }

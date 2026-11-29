@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#10151a">
+    <title>chaOS · браузерная версия</title>
+    <link rel="stylesheet" href="./styles.css">
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <div class="brand"><span class="brand-mark">c<span>h</span></span><span>chaOS <small>/ WEB</small></span></div>
+        <a class="source-link" href="https://github.com/Qangan/chaOS_web" target="_blank" rel="noopener noreferrer">Исходный код ↗</a>
+      </header>
+
+      <main>
+        <div class="intro">
+          <p class="eyebrow">ОПЕРАЦИОННАЯ СИСТЕМА В БРАУЗЕРЕ</p>
+          <h1>Включить хаос</h1>
+          <p class="description">Настоящий загрузочный образ chaOS работает внутри QEMU, собранного для WebAssembly. Нажмите на экран, чтобы передать клавиатуру системе.</p>
+        </div>
+
+        <section class="machine" aria-label="Экран виртуальной машины">
+          <div class="machine-bar">
+            <div class="lights" aria-hidden="true"><i></i><i></i><i></i></div>
+            <span>chaOS / x86</span>
+            <span class="machine-tag">QEMU · WASM</span>
+          </div>
+          <div class="screen-wrap">
+            <canvas id="screen" width="720" height="400" tabindex="0" aria-label="Экран chaOS"></canvas>
+            <div id="screen-hint" class="screen-hint">Нажмите на экран для ввода с клавиатуры</div>
+          </div>
+          <div class="machine-footer">
+            <div class="status"><span id="status-dot" class="status-dot"></span><span id="status" role="status" aria-live="polite">Подготовка…</span></div>
+            <div class="actions">
+              <button id="restart" type="button">Перезапустить</button>
+              <button id="fullscreen" type="button">На весь экран ⛶</button>
+            </div>
+          </div>
+        </section>
+
+        <p class="note">Первый запуск загружает эмулятор размером около 45 МБ. Работает в современных браузерах с поддержкой WebAssembly и изоляции страницы.</p>
+      </main>
+      <footer>chaOS — completely hopeless absurd Operating System</footer>
+    </div>
+    <script src="./coi-serviceworker.js"></script>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

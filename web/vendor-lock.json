@@ -1,0 +1,11 @@
+{
+  "source": "https://zb3.me/qemu-wasm-test/basic/",
+  "sha256": {
+    "web/vendor/qemu-system-x86_64.js": "27df9bf29531b4c1198641ea66ff4ff6dac954c1769609364926358423cd3fd8",
+    "web/vendor/qemu-system-x86_64.wasm": "ede3ed17d5cf57670a37e063ddb947aad03bc1297e0c2f09850a865a09eddf74",
+    "web/vendor/bios/bios-256k.bin": "f1d4f396011197eb989029659cde250751cc711c336b8fbbe6f77cfe0dc5dcd8",
+    "web/vendor/bios/vgabios-stdvga.bin": "651513519f9e0d5b99d3b051a8f5c68db69e987339b59a441d371068c34c146b",
+    "web/vendor/bios/kvmvapic.bin": "cdf057a71b07e3b52b19cbe210bdefa59250d01a9810b960f7fe1f98eed95a27",
+    "web/coi-serviceworker.js": "0ddfdc89547da3e9aaba7f39494f8c5358340d457d32c268fb9d7c793a3ca808"
+  }
+}

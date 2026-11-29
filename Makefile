@@ -4,7 +4,14 @@
 # =============================================================================
 # Tasks
 
-CFLAGS := -std=c23 -g -m32 -O2 -Wimplicit-function-declaration -masm=intel -ffreestanding -no-pie -fno-pie -mno-sse -fno-stack-protector
+CC := gcc
+LD := ld
+OBJCOPY := objcopy
+NASM := nasm
+PYTHON := python3
+QEMU := qemu-system-i386
+
+CFLAGS := -std=c2x -g -m32 -O2 -Wimplicit-function-declaration -masm=intel -ffreestanding -no-pie -fno-pie -mno-sse -fno-stack-protector
 LIBS := $(wildcard ./src/libs/*.c) 
 KERNEL := $(wildcard ./src/*.c)
 
@@ -15,25 +22,30 @@ ifdef ASSERT
     CFLAGS += -D DEBUG
 endif
 
-all: clean build test
+all: build
+
+.tmp:
+	mkdir -p .tmp
 
 .tmp/%.o: ./src/libs/%.c | .tmp
-	gcc $(CFLAGS) -Iinclude -c $< -o $@
+	$(CC) $(CFLAGS) -Iinclude -c $< -o $@
 
 .tmp/%.o: ./src/%.c | .tmp
-	gcc $(CFLAGS) -Iinclude -c $< -o $@
+	$(CC) $(CFLAGS) -Iinclude -c $< -o $@
 
 boot.img: $(OBJLIBS) $(OBJKERNEL)
-	nasm -felf src/boot.asm -o .tmp/boot.o -dN=100000
-	ld -m elf_i386 .tmp/boot.o $(OBJKERNEL) $(OBJLIBS) -T link.ld -o .tmp/os.elf
-	objcopy -I elf32-i386 -O binary .tmp/os.elf .tmp/os.bin
+	$(NASM) -felf src/boot.asm -o .tmp/boot.o -dN=100000
+	$(LD) -m elf_i386 .tmp/boot.o $(OBJKERNEL) $(OBJLIBS) -T link.ld -o .tmp/os.elf
+	$(OBJCOPY) -I elf32-i386 -O binary .tmp/os.elf .tmp/os.bin
+	$(PYTHON) scripts/check_payload.py .tmp/os.bin
 	dd if=/dev/zero of=boot.img bs=1024 count=1440
 	dd if=.tmp/os.bin of=boot.img conv=notrunc
 
 debug.img: $(OBJLIBS) $(OBJKERNEL)
-	nasm -felf src/boot.asm -o .tmp/debug.o -dN=100000
-	ld -m elf_i386 .tmp/debug.o $(OBJKERNEL) $(OBJLIBS) -T debug.ld -o .tmp/debug.elf
-	objcopy -I elf32-i386 -O binary .tmp/debug.elf .tmp/debug.bin
+	$(NASM) -felf src/boot.asm -o .tmp/debug.o -dN=100000
+	$(LD) -m elf_i386 .tmp/debug.o $(OBJKERNEL) $(OBJLIBS) -T debug.ld -o .tmp/debug.elf
+	$(OBJCOPY) -I elf32-i386 -O binary .tmp/debug.elf .tmp/debug.bin
+	$(PYTHON) scripts/check_payload.py .tmp/debug.bin
 	dd if=/dev/zero of=debug.img bs=1024 count=1440
 	dd if=.tmp/debug.bin of=debug.img conv=notrunc
 
@@ -47,10 +59,14 @@ clean:
 	mkdir .tmp
 
 test: build
-	qemu-system-i386 -D ./log.txt -cpu pentium2 -m 4m -fda boot.img -monitor stdio -device VGA
+	$(PYTHON) scripts/check_image.py boot.img
+	$(PYTHON) scripts/test_boot.py --qemu $(QEMU) boot.img
+
+run: build
+	$(QEMU) -cpu pentium2 -m 4m -drive file=boot.img,if=floppy,format=raw -boot a
 
 debug: clean build-debug 
-	qemu-system-i386 -D ./log.txt -no-reboot -cpu pentium2 -m 4g -fda debug.img -monitor stdio -device VGA -s -S &
+	$(QEMU) -D ./log.txt -no-reboot -cpu pentium2 -m 4g -drive file=debug.img,if=floppy,format=raw -boot a -s -S &
 	gdb
 
-.PHONY: all build clean test debug
+.PHONY: all build clean test run debug
