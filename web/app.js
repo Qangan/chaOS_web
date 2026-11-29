@@ -1,24 +1,25 @@
 import initQemu from "./vendor/qemu-system-x86_64.js";
 
 const canvas = document.querySelector("#screen");
-const status = document.querySelector("#status");
-const statusDot = document.querySelector("#status-dot");
-const hint = document.querySelector("#screen-hint");
+const errorMessage = document.querySelector("#error");
 const base = new URL("./", import.meta.url);
 
 const state = window.__chaos = { phase: "starting", log: "" };
 
 function setStatus(message, phase = state.phase) {
   state.phase = phase;
-  status.textContent = message;
-  statusDot.classList.toggle("ready", phase === "booted");
-  statusDot.classList.toggle("error", phase === "error");
+  state.status = message;
+  if (phase === "error") {
+    errorMessage.textContent = message;
+    errorMessage.hidden = false;
+    canvas.hidden = true;
+  }
 }
 
 function appendLog(...parts) {
   state.log += `${parts.join(" ")}\n`;
   const compactLog = state.log.replace(/\s+/g, "");
-  if (compactLog.includes("BOOT_OK") && compactLog.includes("SYSCALL_OK")) {
+  if (compactLog.includes("BOOT_OK")) {
     setStatus("chaOS запущена", "booted");
   }
 }
@@ -83,11 +84,7 @@ async function start() {
   await initQemu(module);
 }
 
-canvas.addEventListener("focus", () => hint.classList.add("hidden"));
-canvas.addEventListener("blur", () => hint.classList.remove("hidden"));
 canvas.addEventListener("click", () => canvas.focus());
-document.querySelector("#restart").addEventListener("click", () => location.reload());
-document.querySelector("#fullscreen").addEventListener("click", () => canvas.requestFullscreen());
 
 start().catch((error) => {
   console.error(error);

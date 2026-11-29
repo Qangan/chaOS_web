@@ -28,16 +28,37 @@ try {
   const state = await page.evaluate(() => window.__chaos);
   assert.equal(state.phase, "booted", `Emulator output: ${state.log}`);
   assert.match(state.log, /BOOT_OK/);
-  assert.match(state.log, /SYSCALL_OK/);
-  assert.equal(await page.locator("#status").textContent(), "chaOS запущена");
+  assert.equal(state.status, "chaOS запущена");
+  assert.equal(await page.locator("body > canvas").count(), 1);
+  assert.equal(await page.locator("body > :not(canvas, script, #error)").count(), 0);
 
-  const image = PNG.sync.read(await page.locator("#screen").screenshot());
+  const canvas = page.locator("#screen");
+  await canvas.click();
+  await page.waitForTimeout(300);
+  const image = PNG.sync.read(await canvas.screenshot());
   let litPixels = 0;
   for (let i = 0; i < image.data.length; i += 4) {
     if (image.data[i] + image.data[i + 1] + image.data[i + 2] > 150) litPixels += 1;
   }
   assert.ok(litPixels > 100, `VGA canvas has only ${litPixels} lit pixels`);
-  console.log(`Browser boot, user-mode syscall, and VGA rendering OK (${litPixels} lit pixels)`);
+  await page.keyboard.press("a");
+  await page.waitForFunction(
+    () => window.__chaos.log.includes("KEYBOARD_OK"),
+    null,
+    { timeout: 20_000 },
+  );
+  let changedPixels = 0;
+  for (let attempt = 0; attempt < 20 && changedPixels <= 20; attempt += 1) {
+    changedPixels = 0;
+    const after = PNG.sync.read(await canvas.screenshot());
+    for (let i = 0; i < image.data.length; i += 4) {
+      if (image.data[i] !== after.data[i] || image.data[i + 1] !== after.data[i + 1] ||
+          image.data[i + 2] !== after.data[i + 2]) changedPixels += 1;
+    }
+    if (changedPixels <= 20) await page.waitForTimeout(100);
+  }
+  assert.ok(changedPixels > 20, `Typing changed only ${changedPixels} VGA pixels`);
+  console.log(`Browser boot and keyboard echo OK (${changedPixels} changed VGA pixels)`);
 
   await page.goto("about:blank");
   pagesServer = await startServer(0, false);

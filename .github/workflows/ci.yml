@@ -33,7 +33,7 @@ jobs:
         run: npm run build:web
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
-      - name: Boot chaOS in browser QEMU and check VGA
+      - name: Boot chaOS in browser QEMU and test keyboard input
         run: npm run test:e2e
       - name: Package website for GitHub Pages
         if: github.event_name == 'push' && github.ref == 'refs/heads/master'
