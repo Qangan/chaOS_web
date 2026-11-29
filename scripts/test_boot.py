@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Boot the real image in headless QEMU and wait for kernel milestones."""
+"""Boot the real image in headless QEMU and wait for the typewriter prompt."""
 
 import argparse
 from pathlib import Path
@@ -36,8 +36,8 @@ def main() -> None:
             while time.monotonic() < deadline:
                 if debug_log.exists():
                     output = debug_log.read_text(errors="replace")
-                if "BOOT_OK" in output and "SYSCALL_OK" in output:
-                    print("QEMU boot and user-mode syscall OK")
+                if "BOOT_OK" in output:
+                    print("QEMU typewriter boot OK")
                     return
                 if process.poll() is not None:
                     break

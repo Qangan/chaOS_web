@@ -18,11 +18,13 @@ static void debug_message(const char *message) {
     }
 }
 
-void kboard_handler(context *ctx) {
-    printf("%x ", inb(0x60));
-    // send_eoi(KBOARD);
-    // sti();
-    // loop();
+static void typewriter_keyboard_handler(context *ctx) {
+    static u8 reported = 0;
+    keyboard_handler(ctx);
+    if (!reported) {
+        debug_message("KEYBOARD_OK\n");
+        reported = 1;
+    }
 }
 
 void timer_handler(context *ctx) {
@@ -68,9 +70,13 @@ void kernel_entry() {
     init(INTERRUPT_GATE);
     pic_init(1);
     setup_handler(TIMER, TVECTOR, timer_handler);
-    setup_handler(KBOARD, KVECTOR, keyboard_handler);
-    //setup_handler_no_irq(0x30, syscall);
+    setup_handler(KBOARD, KVECTOR, typewriter_keyboard_handler);
+    printfln("chaOS / typewriter");
+    printfln("Click the screen and type on your keyboard.");
+    printfln("");
     sti();
     debug_message("BOOT_OK\n");
-    process(syscall, immortal_alloc(4096, 16) + 4096);
+    for (;;) {
+        __asm__ volatile("hlt");
+    }
 }
