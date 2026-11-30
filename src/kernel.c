@@ -65,18 +65,22 @@ void usersyscall(){
     }
 }
 
+void typewriter_process(){    
+    printfln("chaOS / typewriter");
+    printfln("Click the screen and type on your keyboard.");
+    printfln("");
+    for (;;) {
+        __asm__ volatile("pause");
+    }
+}
+
 void kernel_entry() {
     clear_screen();
     init(INTERRUPT_GATE);
     pic_init(1);
     setup_handler(TIMER, TVECTOR, timer_handler);
     setup_handler(KBOARD, KVECTOR, typewriter_keyboard_handler);
-    printfln("chaOS / typewriter");
-    printfln("Click the screen and type on your keyboard.");
-    printfln("");
-    sti();
+   sti();
     debug_message("BOOT_OK\n");
-    for (;;) {
-        __asm__ volatile("hlt");
-    }
+    process(typewriter_process, immortal_alloc(4096, 16) + 4096);
 }
